@@ -64,6 +64,7 @@ model User {
   subscriptions Subscription[]
   resetTokens   PasswordResetToken[]
   authoredContent ContentReview[] @relation("ContentReviewer")
+  highlights    Highlight[]
 
   @@index([role])
 }
@@ -150,6 +151,7 @@ model Subtopic {
   progress    Progress[]
   mistakes    Mistake[]
   notes       Note[]
+  highlights  Highlight[]
 
   @@unique([topicId, slug])
   @@index([topicId, order])
@@ -612,4 +614,31 @@ model UserAchievement {
   achievement Achievement @relation(fields: [achievementId], references: [id], onDelete: Cascade)
 
   @@unique([userId, achievementId])
+}
+
+/// A passage a student has highlighted in a lesson, so it is still marked when
+/// they come back. Anchored by the character range inside a named region of the
+/// page plus the exact text that was selected: the lesson body is rendered from
+/// the same stored markdown every time, so the offsets are stable, and the
+/// quoted text lets a highlight be dropped rather than misplaced if the lesson
+/// is ever edited underneath it.
+model Highlight {
+  id         String   @id @default(cuid())
+  userId     String
+  subtopicId String
+  /// Which block of the page the range is measured in, e.g. "lesson".
+  region     String   @default("lesson")
+  /// Character offsets into that region's plain text.
+  start      Int
+  end        Int
+  /// The selected text, used to verify the range still matches.
+  quote      String
+  /// yellow | green | blue | pink
+  colour     String   @default("yellow")
+  createdAt  DateTime @default(now())
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subtopic Subtopic @relation(fields: [subtopicId], references: [id], onDelete: Cascade)
+
+  @@index([userId, subtopicId])
 }

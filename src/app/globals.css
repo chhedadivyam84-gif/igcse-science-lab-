@@ -363,3 +363,22 @@
     margin: 14mm;
   }
 }
+
+/* ---- Student highlights --------------------------------------------------
+   Drawn as <mark> over the lesson prose. The colours are fixed rather than
+   theme tokens: a highlighter is a physical thing a student recognises, and it
+   has to stay recognisable in dark mode, so the text colour is pinned dark to
+   keep contrast on the pale ink. */
+.student-highlight {
+  background-color: #fde68a;
+  color: #171a21;
+  border-radius: 3px;
+  padding: 0.05em 0.1em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  cursor: pointer;
+}
+.student-highlight[data-colour='green'] { background-color: #bbf7d0; }
+.student-highlight[data-colour='blue']  { background-color: #bfdbfe; }
+.student-highlight[data-colour='pink']  { background-color: #fbcfe8; }
+.student-highlight:hover { outline: 2px solid rgb(var(--border)); }

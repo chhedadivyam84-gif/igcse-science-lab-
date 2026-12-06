@@ -8,6 +8,7 @@ import { getSessionUser } from '@/lib/auth';
 import { masteryBand, progressForUser } from '@/lib/progress';
 import { parseList } from '@/lib/json';
 import { RichText } from '@/components/content/RichText';
+import { Highlighter } from '@/components/content/Highlighter';
 import { Badge, Card, LinkButton, Notice, Panel, ProgressBar, SectionHeader } from '@/components/ui';
 import type { WorkedExample } from '@/lib/curriculum/types';
 import { calculatorFor, subjectTone } from '@/lib/subjects';
@@ -157,7 +158,17 @@ export default async function SubtopicPage({ params }: Params) {
                 eyebrow={`${lesson.readingMinutes} minute read`}
                 title={lesson.title}
               />
-              <RichText text={lesson.body} />
+              {/* The highlighter measures offsets against this element's text,
+                  so the id has to stay stable. */}
+              <div id="lesson-body">
+                <RichText text={lesson.body} />
+              </div>
+
+              {session && (
+                <div className="mt-5">
+                  <Highlighter subtopicId={subtopic.id} targetId="lesson-body" region="lesson" />
+                </div>
+              )}
 
               {lesson.analogy && (
                 <div className="mt-6 rounded-card border border-accent/25 bg-accent/[0.06] p-4">
