@@ -1,6 +1,7 @@
 import 'server-only';
 
 import { AnthropicProvider } from './anthropic';
+import { BedrockProvider } from './bedrock';
 import { GoogleProvider } from './google';
 import type { AiProvider } from './provider';
 
@@ -14,6 +15,9 @@ const DEFAULT_MODELS: Record<string, string> = {
   // An alias rather than a pinned version: Google retires specific versions
   // (2.0-flash and 2.5-pro are already gone), which would 404 a pinned default.
   google: 'gemini-flash-latest',
+  // Bedrock model ids are region-prefixed and change as models ship, so this
+  // is a starting point only; override with AI_MODEL.
+  bedrock: 'us.anthropic.claude-sonnet-4-6',
 };
 
 /**
@@ -29,6 +33,7 @@ const DEFAULT_MODELS: Record<string, string> = {
 const FAST_MODELS: Record<string, string> = {
   anthropic: 'claude-haiku-4-5-20251001',
   google: 'gemini-3.1-flash-lite',
+  bedrock: 'us.anthropic.claude-haiku-4-5',
 };
 
 export type ProviderOptions = {
@@ -62,6 +67,11 @@ export function getAiProvider(options: ProviderOptions = {}): AiProvider | null 
   } else if (normalised === 'google') {
     const keys = googleApiKeys();
     built = keys.length ? new GoogleProvider(keys, model || DEFAULT_MODELS.google, googleFallbackModels()) : null;
+  } else if (normalised === 'bedrock') {
+    // A Bedrock API key is a bearer token, so no AWS SDK or request signing.
+    const apiKey = process.env.AWS_BEARER_TOKEN_BEDROCK?.trim();
+    const region = process.env.AWS_REGION?.trim() || 'us-east-1';
+    built = apiKey ? new BedrockProvider(apiKey, model || DEFAULT_MODELS.bedrock, region) : null;
   } else if (normalised === 'none') {
     built = null;
   } else {
